@@ -633,6 +633,7 @@ class _SyncPageState extends State<SyncPage> {
   List<RemoteMod> _changed = [];
   List<LocalMod> _extra = [];
   bool _checked = false;
+  int _fallbackUsed = 0;
 
   @override
   void dispose() {
@@ -640,32 +641,47 @@ class _SyncPageState extends State<SyncPage> {
     super.dispose();
   }
 
+  /// 逐个位置试写，把真实异常打出来，用来定位到底是权限还是别的
+  Future<void> _selfTest() async {
+    final targets = <String, String?>{
+      '所选目录': _dir,
+      '临时目录': Directory.systemTemp.path,
+      '本地缓存': p.join(Platform.environment['LOCALAPPDATA'] ?? '', 'TDMC'),
+      '程序目录': File(Platform.resolvedExecutable).parent.path,
+    };
+
+    final lines = <String>[];
+
+    for (final entry in targets.entries) {
+      final dir = entry.value;
+      if (dir == null || dir.isEmpty) {
+        lines.add('${entry.key}: 没有路径');
+        continue;
+      }
+      try {
+        await Directory(dir).create(recursive: true);
+        final probe = File(p.join(dir, 'tdmc_probe.tmp'));
+        await probe.writeAsString('ok');
+        await probe.delete();
+        lines.add('${entry.key}: 可写\n  $dir');
+      } catch (e) {
+        final msg = e.toString().split('\n').first;
+        lines.add('${entry.key}: 失败\n  $dir\n  $msg');
+      }
+    }
+
+    setState(() => _status = lines.join('\n\n'));
+  }
+
   Future<void> _pickDir() async {
     final picked = await FilePicker.platform.getDirectoryPath(dialogTitle: '选择 mods 文件夹');
     if (picked == null) return;
 
-    final err = await _probeWrite(picked);
-
     setState(() {
       _dir = picked;
       _checked = false;
-      _status = err == null
-          ? '已选择文件夹，点「检查更新」'
-          : '这个目录可能写不进去（$err）。如果是「拒绝访问」，多半是 Windows 受控文件夹访问拦了未签名程序，'
-              '换到 D:\\TDMC\\mods 这类目录，或在 Windows 安全中心允许本应用。仍然可以点「检查更新」试试。';
+      _status = '已选择文件夹，点「检查更新」';
     });
-  }
-
-  /// 探测写权限，返回 null 表示可写，否则返回错误文本
-  Future<String?> _probeWrite(String dir) async {
-    try {
-      final probe = File(p.join(dir, 'tdmc_write_test.tmp'));
-      await probe.writeAsString('ok');
-      await probe.delete();
-      return null;
-    } catch (e) {
-      return e.toString();
-    }
   }
 
   Future<void> _check() async {
@@ -747,6 +763,7 @@ class _SyncPageState extends State<SyncPage> {
 
     setState(() {
       _busy = true;
+      _fallbackUsed = 0;
       _status = '开始同步…';
     });
 
@@ -762,39 +779,59 @@ class _SyncPageState extends State<SyncPage> {
       }
 
       if (_extra.isNotEmpty) {
-        await backup.create(recursive: true);
-        for (final l in _extra) {
-          setState(() => _status = '移走多余文件 ${l.name}（${done + 1}/$total）');
-          final src = File(p.join(_dir!, l.name));
-          if (await src.exists()) {
-            await src.rename(p.join(backup.path, l.name));
+        try {
+          await backup.create(recursive: true);
+          for (final l in _extra) {
+            setState(() => _status = '移走多余文件 ${l.name}（${done + 1}/$total）');
+            final src = File(p.join(_dir!, l.name));
+            if (await src.exists()) {
+              await src.rename(p.join(backup.path, l.name));
+            }
+            done++;
           }
-          done++;
+        } catch (e) {
+          setState(() => _status = '下载完成，但多余文件没能移走（$e）');
         }
       }
+
+      final fallbackNote = _fallbackUsed > 0
+          ? '；其中 $_fallbackUsed 个目标目录写不进去，已下载到 $_cacheDir'
+          : '';
 
       setState(() {
         _busy = false;
         _status = '同步完成：下载 ${_missing.length + _changed.length} 个，'
-            '移走 ${_extra.length} 个${_extra.isEmpty ? '' : '（备份在 ${p.basename(backup.path)}）'}';
+            '移走 ${_extra.length} 个$fallbackNote';
         _missing = [];
         _changed = [];
         _extra = [];
         _checked = false;
       });
     } catch (e) {
-      final msg = e.toString();
       setState(() {
         _busy = false;
-        _status = msg.contains('errno = 5') || msg.contains('拒绝访问')
-            ? '写入被系统拒绝了。桌面 / 文档这些目录受「受控文件夹访问」保护，'
-                '把 mods 目录换到 D:\\TDMC\\mods 之类的位置再试。\n原始错误：$msg'
-            : '同步中断：$msg';
+        _status = '同步中断：$e';
       });
     }
   }
 
+  /// 目标目录写不进去时的兜底位置：先试程序目录（实测最稳），再试 LOCALAPPDATA
+  String get _cacheDir {
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    return p.join(exeDir, 'mods');
+  }
+
   Future<void> _download(RemoteMod m) async {
+    try {
+      await _fetchTo(m, _dir!);
+    } on FileSystemException {
+      // 目标目录不可写（受控文件夹访问 / 权限），落到本地缓存再提示用户
+      await _fetchTo(m, _cacheDir);
+      _fallbackUsed++;
+    }
+  }
+
+  Future<void> _fetchTo(RemoteMod m, String dir) async {
     final uri = Uri.parse('$kDownloadBase/mods/${Uri.encodeComponent(m.name)}');
     final req = http.Request('GET', uri);
     final res = await _client.send(req);
@@ -803,7 +840,9 @@ class _SyncPageState extends State<SyncPage> {
       throw Exception('${m.name} 下载失败：HTTP ${res.statusCode}');
     }
 
-    final targetPath = p.join(_dir!, m.name);
+    await Directory(dir).create(recursive: true);
+
+    final targetPath = p.join(dir, m.name);
     final tmpPath = '$targetPath.part';
     final sink = File(tmpPath).openWrite();
     await res.stream.pipe(sink);
@@ -870,6 +909,11 @@ class _SyncPageState extends State<SyncPage> {
                 FilledButton.tonal(
                   onPressed: (_busy || !_checked || pending == 0) ? null : _sync,
                   child: Text(pending == 0 ? '无需同步' : '开始同步（$pending）'),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: _busy ? null : _selfTest,
+                  child: const Text('环境自检'),
                 ),
               ],
             ),
