@@ -14,7 +14,7 @@
 |---|:---:|:---:|---|
 | 简介 | ✅ | ✅ | 服务器信息、进服地址（点击复制）、三步教程 |
 | 帮助 | ✅ | ✅ | 常见问题折叠列表与联系方式 |
-| 状态 | ✅ | ✅ | 读取 `status.td-mc.cn/api/status`，30 秒自动刷新，支持下拉刷新 |
+| 状态 | ✅ | ✅ | 读取 `www.td-mc.cn/api/status`（FC 转 mcstatus.io），30 秒自动刷新，支持下拉刷新 |
 | **mod 同步** | — | ✅ | 见下 |
 
 ### mod 同步（仅桌面端）
@@ -22,7 +22,7 @@
 把本地 `mods` 目录和服务器上的清单对齐：
 
 1. 选择本地 `mods` 文件夹
-2. 检查更新 —— 拉取 `https://download.td-mc.cn/api/mods`（服务端实时扫描并计算 sha256），扫描本地 `*.jar`
+2. 检查更新 —— 拉取 `https://www.td-mc.cn/api/mods`（FC 读取 OSS 里的 mods.json），扫描本地 `*.jar`
 3. 得到三类差异：
 
 | 情况 | 动作 |
@@ -49,11 +49,11 @@
 
 | 接口 | 用途 |
 |---|---|
-| `GET https://status.td-mc.cn/api/status` | 五项服务状态（含 MC 在线人数与版本） |
-| `GET https://download.td-mc.cn/api/mods` | mod 清单 `{"base":"/mods/","files":[{"name","size","sha256"}]}` |
-| `GET https://download.td-mc.cn/mods/<name>` | mod 文件本体 |
+| `GET https://www.td-mc.cn/api/status` | MC 状态（含在线人数），形状与旧接口一致 |
+| `GET https://www.td-mc.cn/api/mods` | mod 清单 `{"base":"/mods/","files":[{"name","size","sha256"}]}` |
+| `GET https://www.td-mc.cn/mods/<name>` | mod 文件本体（OSS 的 `/mods/` 目录） |
 
-发布 mod：把 jar 放进服务器的 `/var/www/download/mods/`，清单接口会按「文件名 + 大小 + mtime」缓存并重算 sha256。
+发布 mod：把 jar 上传到 OSS 的 `/mods/` 目录，并在桶里放一份 `mods.json`（`{ "base": "/mods/", "files": [{ "name", "size", "sha256" }] }`）。清单由 FC 的 `/api/mods` 读出。
 
 ---
 

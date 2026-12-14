@@ -9,17 +9,16 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
-const kSite = 'https://mc.td-mc.cn';
-const kHelp = 'https://help.td-mc.cn';
-const kStatusApi = 'https://status.td-mc.cn/api/status';
+const kSite = 'https://www.td-mc.cn';
+const kHelp = 'https://www.td-mc.cn/help';
+const kStatusApi = 'https://www.td-mc.cn/api/status';
 // status 走 ESA，只有 IPv4；纯 IPv6 网络下取不到地址，退到直连的 ai 域名。
 // 两个地址背后是同一个 Node 服务。
 const kStatusFallbacks = [
-  'https://status.td-mc.cn/api/status',
-  'https://ai.td-mc.cn/api/status',
+  'https://www.td-mc.cn/api/status',
 ];
-const kModsApi = 'https://download.td-mc.cn/api/mods';
-const kDownloadBase = 'https://download.td-mc.cn';
+const kModsApi = 'https://www.td-mc.cn/api/mods';
+const kDownloadBase = 'https://www.td-mc.cn';
 const kMail = 'support@mail.td-mc.cn';
 
 const kInk = Color(0xFF1E293B);
@@ -216,8 +215,8 @@ class IntroPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SectionTitle('更多'),
-            _LinkRow(icon: Icons.download_outlined, title: '下载中心', url: 'https://download.td-mc.cn'),
-            _LinkRow(icon: Icons.monitor_heart_outlined, title: '服务器状态', url: 'https://status.td-mc.cn'),
+            _LinkRow(icon: Icons.download_outlined, title: '下载中心', url: 'https://www.td-mc.cn/download'),
+            _LinkRow(icon: Icons.monitor_heart_outlined, title: '服务器状态', url: 'https://www.td-mc.cn/status'),
             _LinkRow(icon: Icons.menu_book_outlined, title: '帮助中心', url: kHelp),
           ],
         ),
