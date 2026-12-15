@@ -50,10 +50,10 @@
 | 接口 | 用途 |
 |---|---|
 | `GET https://www.td-mc.cn/api/status` | MC 状态（含在线人数），形状与旧接口一致 |
-| `GET https://www.td-mc.cn/api/mods` | mod 清单 `{"base":"/mods/","files":[{"name","size","sha256"}]}` |
-| `GET https://www.td-mc.cn/mods/<name>` | mod 文件本体（OSS 的 `/mods/` 目录） |
+| `GET https://www.td-mc.cn/api/mods` | mod 清单 `{"base":"/mods/","files":[{"name","size","sha256","url"}]}` |
+| `url`（可选） | 每个 mod 的完整下载地址， EdgeCOS 外链；没有时用 `https://www.td-mc.cn/mods/<name>` |
 
-发布 mod：把 jar 上传到 OSS 的 `/mods/` 目录，并在桶里放一份 `mods.json`（`{ "base": "/mods/", "files": [{ "name", "size", "sha256" }] }`）。清单由 FC 的 `/api/mods` 读出。
+发布 mod：在后台 `https://www.td-mc.cn/admin/` 的「mod 清单」里添加链接（文件名、EdgeCOS URL、大小、sha256），或直接改 `mods.json`。清单由 FC 的 `/api/mods` 读出。
 
 ---
 

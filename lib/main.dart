@@ -602,7 +602,11 @@ class RemoteMod {
   final String name;
   final int size;
   final String sha256;
-  const RemoteMod(this.name, this.size, this.sha256);
+
+  /// 可选：完整的下载地址（EdgeCOS 外链）。没有就用 kDownloadBase/mods/<name>。
+  final String? url;
+
+  const RemoteMod(this.name, this.size, this.sha256, {this.url});
 }
 
 class LocalMod {
@@ -704,6 +708,7 @@ class _SyncPageState extends State<SyncPage> {
                 e['name'] as String,
                 (e['size'] as num).toInt(),
                 e['sha256'] as String,
+                url: e['url'] as String?,
               ))
           .toList();
 
@@ -831,7 +836,11 @@ class _SyncPageState extends State<SyncPage> {
   }
 
   Future<void> _fetchTo(RemoteMod m, String dir) async {
-    final uri = Uri.parse('$kDownloadBase/mods/${Uri.encodeComponent(m.name)}');
+    final String raw = (m.url != null && m.url!.isNotEmpty)
+        ? m.url!
+        : '$kDownloadBase/mods/${Uri.encodeComponent(m.name)}';
+    final parsed = Uri.parse(raw);
+    final uri = parsed.isAbsolute ? parsed : Uri.parse(kDownloadBase).resolveUri(parsed);
     final req = http.Request('GET', uri);
     final res = await _client.send(req);
 
