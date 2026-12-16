@@ -18,6 +18,22 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  msix: ^3.18.0
 
 flutter:
   uses-material-design: true
+
+# Microsoft Store 打包配置（flutter 包 msix）
+# 提交商店前，把 identity_name / publisher 换成 Partner Center
+# → 产品 → Product identity 里的 Package/Identity/Name 和 Package/Properties/Publisher。
+# 下面三个值必须与 Partner Center 完全一致，否则商店会拒收（错误 0x80073CF9 之类）。
+msix_config:
+  display_name: TDMC
+  publisher_display_name: TDMC
+  identity_name: TDMC.TDMCApp
+  publisher: "CN=00000000-0000-0000-0000-000000000000"
+  msix_version: 1.0.8.0
+  logo_path: assets/logo.png
+  capabilities: runFullTrust
+  store: true
+  build_windows: false

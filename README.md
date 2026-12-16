@@ -110,12 +110,24 @@ windows/               桌面工程
 
 `main.dart` 单文件是有意的：这个体量拆文件反而增加跳转成本。页面之间没有耦合，需要时按 `pages/` 拆分即可。
 
+## 微软商店
+
+`store/` 目录里是提交 Microsoft Store 需要的全部材料：
+
+- [store/README.md](store/README.md)：Partner Center 注册、身份替换、打包、商店文案、提交步骤
+- `store/screenshots/`：商店截图（简介、mod 同步、帮助）
+- `assets/store-logo-300.png`：商店图标
+- `store/build_msix.ps1`：一键打包 MSIX（自动复制到 ASCII 路径构建）
+- 隐私政策：<https://www.td-mc.cn/privacy/>
+
+MSIX 配置在 `pubspec.yaml` 的 `msix_config`，当前是占位身份；提交前要换成 Partner Center 的 `Package/Identity/Name` 和 `Package/Properties/Publisher`。
+
 ## 已知限制
 
 - mod 同步只处理 `mods` 目录顶层的 `.jar`，不支持子目录
 - 没有应用内自动更新
 - release APK 未做正式签名（当前用 debug 签名，仅便于安装测试）
-- Windows 二进制未做代码签名，首次运行会遇到 SmartScreen 提示
+- Windows 的 exe / 安装包未做代码签名，直接运行会遇到 SmartScreen 提示；走商店（MSIX）可免去这条
 
 ## License
 
