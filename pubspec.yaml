@@ -30,8 +30,8 @@ flutter:
 msix_config:
   display_name: TDMC
   publisher_display_name: TDMC
-  identity_name: TDMC.TDMCApp
-  publisher: "CN=00000000-0000-0000-0000-000000000000"
+  identity_name: TDMC.TDMC
+  publisher: "CN=198867C1-B9CB-46CC-9ACE-EEFA712559F7"
   msix_version: 1.0.8.0
   logo_path: assets/logo.png
   capabilities: runFullTrust

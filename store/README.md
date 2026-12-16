@@ -7,7 +7,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `../dist/tdmc_app-store.msix` | **占位身份**的 MSIX（当前），仅用于验证打包，不能直接提交 |
+| `../dist/tdmc_app-store.msix` | 可直接提交的 MSIX（身份已匹配 Partner Center） |
 | `screenshots/01-intro.png` | 商店截图：简介页 |
 | `screenshots/03-sync.png` | 商店截图：mod 同步页 |
 | `screenshots/04-help.png` | 商店截图：帮助页 |
@@ -25,7 +25,7 @@
    - `Package/Properties/Publisher`（形状如 `CN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`）
    - `Package/Properties/PublisherDisplayName`（商店显示给你看的发布者名）
 
-> 发布者显示名是**账号级别**的，不能随便写 "TDMC"；个人账号按 Microsoft Policy 10.14 会被要求让用户能看出是个人发布者。想要干净的 "TDMC" 通常需要公司账号。以 Partner Center 显示为准。
+> 已注册的产品身份：TDMC.TDMC / CN=198867C1-B9CB-46CC-9ACE-EEFA712559F7 / 显示名 TDMC，Store ID 9NX4GNSJTPMW。发布者显示名是账号级别的，以后换账号需要同步改这里。
 
 ## 二、把身份填进项目
 
@@ -124,4 +124,4 @@ flutter pub run msix:create
 
 - 每次发新版本：改 `pubspec.yaml` 的 `version` 和 `msix_version` → 重跑 `store\build_msix.ps1` → 上传新 MSIX → 提交认证
 - 商店版不需要也不应该使用 exe 安装包；用户从 Microsoft Store 直接安装
-- 当前占位 MSIX 的 Publisher 为 `CN=00000000-0000-0000-0000-000000000000`，**别拿它去提交**
+- 当前 MSIX 已按正式身份打包（TDMC.TDMC / CN=198867C1-...），可直接上传
