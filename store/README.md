@@ -9,6 +9,8 @@
 |---|---|
 | `../dist/tdmc_app-store.msix` | 可直接提交的 MSIX（身份已匹配 Partner Center） |
 | `screenshots/01-intro.png` | 商店截图：简介页 |
+| `poster-9x16.png` | 9:16 招贴画（720×1080，商店主徽标） |
+| `cool-1x1.png` | 1:1 酷图（1080×1080，可选） |
 | `screenshots/03-sync.png` | 商店截图：mod 同步页 |
 | `screenshots/04-help.png` | 商店截图：帮助页 |
 | `../assets/store-logo-300.png` | 商店列表用 300×300 图标 |
@@ -37,7 +39,7 @@ msix_config:
   publisher_display_name: <PublisherDisplayName>
   identity_name: <Package/Identity/Name>
   publisher: "<Package/Properties/Publisher>"
-  msix_version: 1.0.8.0
+  msix_version: 1.0.9.0
   logo_path: assets/logo.png
   capabilities: runFullTrust
   store: true
@@ -46,7 +48,7 @@ msix_config:
 
 说明：
 - `store: true` 表示按商店要求打包（不自己签名，商店认证时会重新签名）
-- `msix_version` 必须和 `version:` 一致（1.0.8+9 → 1.0.8.0）
+- `msix_version` 必须和 `version:` 一致（1.0.9+10 → 1.0.9.0）
 - `identity_name` / `publisher` 必须和 Partner Center **逐字符一致**，否则上传会被拒
 
 ## 三、重新打包 MSIX
@@ -107,9 +109,9 @@ flutter pub run msix:create
 - 常见问题速查
 - mod 一键同步（SHA-256 校验、下载前备份多余文件）
 
-**Release notes（1.0.8）**
+**Release notes（1.0.9）**
 
-> 新增 mod 外链支持；改进状态页；修复若干小问题。
+> 更换应用图标；上架微软商店；新增 mod 外链支持；改进状态页。
 
 ## 六、常见问题
 
@@ -118,7 +120,7 @@ flutter pub run msix:create
 | 上传报 0x80073CF9 / 身份不匹配 | `identity_name` 或 `publisher` 与 Partner Center 不一致 |
 | 提示包版本重复 | `msix_version` 没升值，商店里已有同版本 |
 | 认证要求隐私政策 | 隐私政策已放在 `https://www.td-mc.cn/privacy/` |
-| 想同时发 exe 安装包 | 继续用 `dist/tdmc_app-setup-v1.0.8.exe`；但它仍然会触发 SmartScreen，不享受商店的信任 |
+| 想同时发 exe 安装包 | 继续用 `dist/tdmc_app-setup-v1.0.9.exe`；但它仍然会触发 SmartScreen，不享受商店的信任 |
 
 ## 备注
 

@@ -1,7 +1,7 @@
 name: tdmc_app
 description: "TDMC - 土豆MC 的桌面与安卓客户端"
 publish_to: 'none'
-version: 1.0.8+9
+version: 1.0.9+10
 
 environment:
   sdk: ^3.9.0
@@ -32,7 +32,7 @@ msix_config:
   publisher_display_name: TDMC
   identity_name: TDMC.TDMC
   publisher: "CN=198867C1-B9CB-46CC-9ACE-EEFA712559F7"
-  msix_version: 1.0.8.0
+  msix_version: 1.0.9.0
   logo_path: assets/logo.png
   capabilities: runFullTrust
   store: true
