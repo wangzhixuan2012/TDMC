@@ -514,20 +514,29 @@ class _StatusPageState extends State<StatusPage> {
         const Text('服务状态',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: kInk, letterSpacing: -0.4)),
         const SizedBox(height: 6),
-        Text(
-          _updated == null ? '正在读取…' : '最后更新 ${_fmt(_updated!)} · 每 30 秒自动刷新',
-          style: const TextStyle(fontSize: 12, color: kMuted),
+        Row(
+          children: [
+            if (_loading) ...[
+              const SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(strokeWidth: 1.6, color: kMuted),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Expanded(
+              child: Text(
+                _updated == null ? '正在读取…' : '最后更新 ${_fmt(_updated!)} · 每 30 秒自动刷新',
+                style: const TextStyle(fontSize: 12, color: kMuted),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         if (_error != null)
           Card2(
             child: Text('读取失败：$_error\n\n检查网络后下拉刷新。',
                 style: const TextStyle(fontSize: 12.5, height: 1.7, color: kBad)),
-          ),
-        if (_loading && _list.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 40),
-            child: Center(child: CircularProgressIndicator()),
           ),
         if (_list.isNotEmpty)
           Card2(
