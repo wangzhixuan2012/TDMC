@@ -36,7 +36,7 @@ TDMC 是土豆MC（td-mc.cn）Minecraft Java 服务器的 Windows 客户端。
 **此版本的新增功能**
 
 ```
-状态页加载时显示进度圈；更换应用图标；新增 mod 外链支持；改进状态页。
+更换应用图标；上架微软商店；新增 mod 外链支持；改进状态页。
 ```
 
 **产品功能**（每行一条）
@@ -127,7 +127,7 @@ Help: https://www.td-mc.cn/help/
 **What's new**
 
 ```
-Loading spinner on the status page; new app icon; support for external mod URLs; improved status page.
+New app icon; listed on Microsoft Store; support for external mod URLs; improved status page.
 ```
 
 **Features**

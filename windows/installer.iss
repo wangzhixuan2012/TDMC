@@ -1,9 +1,9 @@
 ; TDMC Windows 安装包（Inno Setup 6）
 ; 用 ISCC 编译：ISCC.exe windows\installer.iss
-; 产物：dist\tdmc_app-setup-v1.0.10.exe
+; 产物：dist\tdmc_app-setup-v1.0.9.exe
 
 #define MyAppName "TDMC"
-#define MyAppVersion "1.0.10"
+#define MyAppVersion "1.0.9"
 #define MyAppPublisher "TDMC"
 #define MyAppExeName "tdmc_app.exe"
 
@@ -34,7 +34,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"; Flags: checkedonce
 
 [Files]
-Source: "..\dist\windows-v1.0.10\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\windows-v1.0.9\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autodesktop}\TDMC"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
